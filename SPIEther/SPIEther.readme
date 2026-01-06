@@ -1,0 +1,111 @@
+Short: SPIder Ethernet Driver for ENC28J60 SPI Device
+Kurz: SPIder Ethernet Driver for ENC28J60 SPI Device
+Uploader: amiga@aidanholmes.co.uk (Aidan Holmes)
+Author: amiga@aidanholmes.co.uk (Aidan Holmes)
+Type: driver/net
+Version: 1.2
+Requires: Spider clockport card
+Architecture: m68k-amigaos >= 2.0
+Distribution: Aminet
+
+$VER: SPIEther.readme 1.2 (09.12.2025)
+
+About
+-----
+Driver to provide SANAII network interface for ENC28J60 SPI network 
+devices when plugged into the SPIder clockport card. 
+Tested with Roadshow, but should work with other SANAII capable services.
+
+Hardware Setup
+--------------
+Wiring from Spider to ENC28J60:
+3v3 -> VCC 
+GND -> GND
+16  -> SO
+17  -> CS
+18  -> SCK
+19  -> SI
+20  -> INT
+
+Notes
+-----
+May crash on shutdown. Needs looking into.
+Requires full power cycle if resetting Amiga. Soft reset doesn't reset the
+network device and leaves it in a bad state. 
+
+Networking is slow using ENC28J60 and tests suggest about 1,500 bytes/sec
+performance on average. There may be room to improve but this is the 
+experience for now.
+
+Driver Install - Roadshow
+-------------------------
+For Roadshow, add the spiether.device to DEVS:Networks. 
+You will need a setup script in either SYS:Storage/NetInterfaces or 
+DEVS:NetInterfaces (for auto startup).
+Use the provided script in the NetInterfaces directory to get started.
+
+If using SYS:Storage/NetInterfaces then you can start the network with
+AddNetInterface SPIEther TIMEOUT=300
+
+Driver Config
+-------------
+The SPIder device defaults to work off the standard clockport, but if you
+have a clockport splitter you will need to adjust the address.
+A config file will need creating called: 
+DEVS:spisd-spider.config
+
+Add 2 lines to the file, with your clockport correctly matching the address 
+being used with your splitter. Leave Interrupt as 6.
+
+Example:
+ClockportAddress = D84001
+Interrupt = 6
+
+Versions
+---------
+
+1.2 - 09th Dec 2025: Dropped priority to 50 in case this swamps slower
+                     processors and workbench experience. Added stats and
+					 online/offline states. Added onevent handling.
+1.1 - 05th Dec 2025: A superior and faster device providing 300-400 kb/s
+					 performance. Some tweaks of interrupt handling and 
+					 the process now runs at 100 priority
+1.0 - 04th Dec 2025: Prototype initial version. It works but there are
+                     issues as well. Room to improve but this device has
+					 some issues so may not be the best SPI option for 
+					 Spider
+
+IMPORTANT NOTE:
+---------------
+Limited testing has been conducted to verify functionality, but there 
+may be unforseen issues causing crashes leading to damage of hardware or 
+data. Whilst this risk should be very low, the driver should not be used
+where important data is being used or loss of hardware cannot be afforded.
+It is the users responsibility to correctly verify setup of clockport 
+devices and that the correct pins have been connected before powering on.
+Data can and will be lost over network connections. This software offers
+no guarantee of safe transmission and recovery of lost data.
+In the situation where data loss or hardware malfunction has been 
+experienced, then the author offers no services or support to recover or 
+repair. 
+
+Legal Information
+-----------------
+spiether.device is Copyright (c) 2025 Aidan Holmes
+
+Redistribution and use of the binaries are permitted as long as the 
+file names are retained, binaries are unmodifed 
+and the above copyright notice is reproduced.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, 
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY 
+AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. 
+IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
